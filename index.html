@@ -630,6 +630,96 @@
       line-height: 1.8;
     }
 
+    #final-letter {
+      width: min(100%, 640px);
+      animation: cardBloom .65s ease both;
+    }
+
+    .birthday-letter-heading {
+      margin: 0 0 20px;
+      color: var(--deep-rose);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 7vw, 3.5rem);
+      font-weight: 500;
+      letter-spacing: -.04em;
+      line-height: 1.08;
+    }
+
+    .birthday-letter-intro {
+      max-width: 470px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .birthday-letter-paper {
+      position: relative;
+      width: 100%;
+      margin: 0 auto 22px;
+      border: 1px solid rgba(201, 95, 126, .22);
+      border-radius: 26px;
+      padding: clamp(24px, 6vw, 42px);
+      background:
+        radial-gradient(circle at 100% 0, rgba(240, 199, 124, .16), transparent 150px),
+        radial-gradient(circle at 0 100%, rgba(232, 135, 160, .12), transparent 180px),
+        linear-gradient(145deg, #fffefa, #fff8f1 72%, #fdf2f5);
+      box-shadow: 0 18px 48px rgba(111, 75, 98, .12), inset 0 0 0 6px rgba(255,255,255,.62);
+      text-align: left;
+    }
+
+    .birthday-letter-paper::before,
+    .birthday-letter-paper::after {
+      position: absolute;
+      color: rgba(201, 95, 126, .35);
+      content: "✿";
+      font-size: 1.5rem;
+      pointer-events: none;
+    }
+
+    .birthday-letter-paper::before { top: 16px; right: 20px; }
+    .birthday-letter-paper::after { bottom: 14px; left: 20px; color: rgba(185, 157, 211, .55); }
+
+    .letter-date {
+      margin: 0 0 22px;
+      color: var(--deep-rose);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .birthday-letter-paper p {
+      margin: 0 0 18px;
+      color: #705565;
+      font-size: clamp(.98rem, 2.4vw, 1.05rem);
+      line-height: 1.9;
+    }
+
+    .birthday-letter-paper .letter-salutation {
+      color: var(--deep-rose);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .birthday-letter-paper .letter-signoff {
+      margin: 24px 0 0;
+      color: var(--deep-rose);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .birthday-letter-footer {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.6;
+    }
+
     @keyframes appear {
       from { opacity: 0; transform: translateY(12px) scale(.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -711,17 +801,17 @@
     <section id="intro-screen" aria-labelledby="intro-title">
       <span class="intro-mark" aria-hidden="true"><span class="intro-heart">♡</span></span>
       <h1 id="intro-title">For my favorite person</h1>
-      <p class="intro">I made a little surprise just for you: five fun games, five love notes, and a reminder of how much you mean to me. Ready to see what's inside?</p>
+      <p class="intro">I made a little surprise just for you: five fun games, five love notes, and one extra-special birthday letter. Ready to see what's inside?</p>
       <div class="intro-goodies" aria-label="Inside your gift">
         <span class="intro-goodie"><span class="intro-goodie-mark" aria-hidden="true">✿</span>5 tiny games</span>
-        <span class="intro-goodie"><span class="intro-goodie-mark" aria-hidden="true">♡</span>5 love notes</span>
+        <span class="intro-goodie"><span class="intro-goodie-mark" aria-hidden="true">♡</span>5 notes + birthday letter</span>
       </div>
       <button class="primary" id="enter-garden" type="button">Come on in, my love <span aria-hidden="true">♡</span></button>
     </section>
 
     <section id="welcome" aria-labelledby="title" hidden>
       <h1 id="title">A little love garden</h1>
-      <p class="intro">Five little games, five little letters. Play your way through the garden to find them all.</p>
+      <p class="intro">Five little games and five love notes are waiting in the garden. Finish them all to find one last birthday surprise.</p>
       <button class="primary" id="start" type="button">Begin our little adventure <span aria-hidden="true">♡</span></button>
       <div class="welcome-preview">
         <h2 class="welcome-preview-title"><span aria-hidden="true">✿</span> A peek at your little adventure <span aria-hidden="true">✿</span></h2>
@@ -732,7 +822,7 @@
           <li class="garden-step"><span class="garden-step-icon" aria-hidden="true">✧</span><strong>Find hidden hearts</strong></li>
           <li class="garden-step"><span class="garden-step-icon" aria-hidden="true">✿</span><strong>Build a bouquet</strong></li>
         </ol>
-        <p class="welcome-preview-note">Finish each little game to uncover a love letter written just for you.</p>
+        <p class="welcome-preview-note">Finish all five games and their love notes to unlock one extra-special birthday letter, written just for you.</p>
         <p class="welcome-preview-signoff">Take your time, my love. This garden is yours ♡</p>
       </div>
     </section>
@@ -758,6 +848,25 @@
       <button class="secondary" id="continue" type="button">Open the next little game</button>
     </section>
 
+    <section id="final-letter" hidden aria-labelledby="birthday-letter-title">
+      <p class="eyebrow">your very last surprise · made with love</p>
+      <span class="intro-mark" aria-hidden="true">💌</span>
+      <h1 class="birthday-letter-heading" id="birthday-letter-title" tabindex="-1">Happy birthday, baby ko!</h1>
+      <p class="birthday-letter-intro">You made it through every little game. Here's the biggest thing I wanted to say, saved just for you. ♡</p>
+      <article class="birthday-letter-paper" aria-label="Birthday letter">
+        <p class="letter-date">A little birthday letter</p>
+        <p class="letter-salutation">Hi baby ko,</p>
+        <p>Happy birthdayyy!! Gusto ko lang malaman mo na sobrang thankful ako kasi dumating ka sa life ko. I really feel blessed na kasama kita, kasi kahit anong mangyari, gumagaan agad lahat pag nakakausap kita. Iba yung saya na dala mo sa buhay ko, and I honestly can’t imagine my life without you anymore. Sobrang swerte ko talaga sayo.</p>
+        <p>Baby, alam kong hindi ako perfect. Marami akong pagkukulang, may mga araw na ang hirap kong intindihin, at minsan nadadala rin ako ng mood ko. Pero kahit ganun, hindi mo man lang pinaramdam sakin na kulang ako. Thank you kasi tanggap mo ko hindi lang sa mga araw na masaya at okay lahat, pati na rin sa mga araw na hindi ako okay. Sana alam mo kung gaano ko na-aappreciate yung pag-intindi mo sakin, kahit sa mga oras na pati ako hindi ko na maintindihan sarili ko. I really appreciate every single bit of it.</p>
+        <p>Bebe, thank you rin kasi hindi ka nagsasawang suportahan ako sa lahat ng ginagawa ko. At kahit sa mga maliliit na bagay na pinagkakaabalahan ko, ramdam ko talaga yung pagiging supportive mo sakin. Iba yung lakas ng loob na binibigay mo sakin kapag alam kong naniniwala ka sakin. Dahil sayo, mas nagiging motivated ako na magpatuloy kahit nakakapagod na minsan.</p>
+        <p>Gusto ko ring tandaan mo na nandito lang ako palagi para sayo baby, no matter what happens. Kahit anong pagsubok yung dumating, kahit maging mahirap man yung sitwasyon natin, hinding-hindi kita iiwan. Gusto ko ring makita kang ma-achieve mga pangarap mo, and I’ll always be your number one supporter. Whenever you feel tired, stressed, or overwhelmed, sana maalala mong hindi mo kailangang harapin lahat nang mag-isa. Nandito lang ako palagi para makinig, umintindi, and umalalay sayo gaya ng ginagawa mo para sakin.</p>
+        <p>I’m so lucky to have someone like you in my life, baby ko. Thank you for loving me, understanding me, and staying with me. Happy birthday ulit, baby ko!</p>
+        <p class="letter-signoff">I love you always and forever : )</p>
+      </article>
+      <p class="birthday-letter-footer">Keep this little reminder close: you are loved, today and every day. ♡</p>
+      <button class="secondary" id="replay" type="button">Play our little games again ♡</button>
+    </section>
+
   </main>
 
   <audio id="background-music" preload="none" loop>
@@ -770,6 +879,7 @@
       const welcome = document.querySelector("#welcome");
       const game = document.querySelector("#game");
       const reward = document.querySelector("#reward");
+      const finalLetter = document.querySelector("#final-letter");
       const playfield = document.querySelector("#playfield");
       const score = document.querySelector("#score");
       const fill = document.querySelector("#meter-fill");
@@ -877,7 +987,7 @@
         game.hidden = true;
         reward.hidden = false;
         continueButton.textContent = currentLevel === levels.length - 1
-          ? "Play our five games again ♡"
+          ? "Read your birthday letter ♡"
           : "Open the next little game ♡";
         document.querySelector("#reward-title").focus();
       }
@@ -896,6 +1006,7 @@
         updateProgress(0, levels[levelIndex].total);
         welcome.hidden = true;
         reward.hidden = true;
+        finalLetter.hidden = true;
         game.hidden = false;
 
         if (levelIndex === 0) renderHeartGarden();
@@ -1228,8 +1339,16 @@
       }
 
       document.querySelector("#continue").addEventListener("click", () => {
-        beginLevel(currentLevel === levels.length - 1 ? 0 : currentLevel + 1);
+        if (currentLevel === levels.length - 1) {
+          reward.hidden = true;
+          finalLetter.hidden = false;
+          document.querySelector("#birthday-letter-title").focus();
+          return;
+        }
+        beginLevel(currentLevel + 1);
       });
+
+      document.querySelector("#replay").addEventListener("click", () => beginLevel(0));
 
       function startGame() {
         beginLevel(0);
