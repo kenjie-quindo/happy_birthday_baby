@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f1">
+  <title>A Little Love Garden</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #593e50;
+      --muted: #8d7180;
+      --rose: #e887a0;
+      --deep-rose: #c95f7e;
+      --cream: #fff8f1;
+      --lilac: #eee7f6;
+      --gold: #f0c77c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 20px;
+      color: var(--ink);
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 12% 18%, #fff 0 2px, transparent 3px),
+        radial-gradient(ellipse at 82% 25%, #fff 0 2px, transparent 3px),
+        linear-gradient(155deg, #fff8f1 0%, #f9eaf0 55%, #eeeafa 100%);
+      background-size: 130px 130px, 170px 170px, auto;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .garden {
+      position: relative;
+      width: min(100%, 760px);
+      min-height: min(720px, calc(100dvh - 40px));
+      overflow: clip;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 32px;
+      padding: clamp(24px, 6vw, 48px);
+      background: rgba(255, 253, 250, .76);
+      box-shadow: 0 24px 80px rgba(111, 75, 98, .14), inset 0 0 40px rgba(255,255,255,.7);
+      isolation: isolate;
+    }
+
+    .garden::before, .garden::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: .48;
+      pointer-events: none;
+    }
+
+    .garden::before { top: -110px; left: -90px; background: #f6dce5; }
+    .garden::after { right: -100px; bottom: -100px; background: #e7def4; }
+
+    #intro-screen {
+      position: relative;
+      width: min(100%, 640px);
+      border: 1px solid rgba(201, 95, 126, .2);
+      border-radius: 30px;
+      padding: clamp(30px, 6vw, 58px) clamp(22px, 6vw, 54px);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(232,135,160,.13) 0 38px, transparent 40px),
+        radial-gradient(circle at 92% 90%, rgba(196,177,221,.18) 0 48px, transparent 50px),
+        linear-gradient(145deg, rgba(255,255,255,.82), rgba(255,248,241,.8));
+      box-shadow: 0 18px 50px rgba(111,75,98,.1), inset 0 0 0 7px rgba(255,255,255,.48);
+      animation: cardBloom .75s cubic-bezier(.2,.75,.3,1) both;
+    }
+
+    #intro-screen::before,
+    #intro-screen::after {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(201,95,126,.19);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 7px, #e9bdca 0 3px, transparent 4px),
+        radial-gradient(circle at 50% calc(100% - 7px), #e9bdca 0 3px, transparent 4px),
+        radial-gradient(circle at 7px 50%, #e9bdca 0 3px, transparent 4px),
+        radial-gradient(circle at calc(100% - 7px) 50%, #e9bdca 0 3px, transparent 4px),
+        radial-gradient(circle at center, #f0c77c 0 3px, transparent 4px);
+      content: "";
+      opacity: .7;
+      pointer-events: none;
+    }
+
+    #intro-screen::before { top: 16px; left: 16px; }
+    #intro-screen::after { right: 16px; bottom: 16px; }
+    #intro-screen::before { animation: flowerSway 4.8s ease-in-out infinite alternate; }
+    #intro-screen::after { animation: flowerSway 5.4s ease-in-out .5s infinite alternate-reverse; }
+
+    #intro-title {
+      font-size: clamp(2.6rem, 7vw, 4rem);
+      animation: softFade .75s .12s both;
+    }
+
+    #intro-title::after {
+      display: block;
+      width: 72px;
+      height: 2px;
+      margin: 18px auto 0;
+      background: linear-gradient(90deg, transparent, #d89aaa, transparent);
+      content: "";
+    }
+
+    #intro-screen .intro {
+      max-width: 440px;
+      margin: 20px auto 30px;
+      font-size: clamp(1rem, 2.2vw, 1.12rem);
+      line-height: 1.8;
+      animation: softFade .75s .22s both;
+    }
+
+    #intro-screen .intro-goodie {
+      animation: softFade .6s .32s both;
+    }
+
+    #intro-screen .intro-goodie:nth-child(2) { animation-delay: .42s; }
+    #intro-screen .primary { animation: softFade .65s .5s both; }
+
+    .intro-goodies {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: -4px 0 26px;
+    }
+
+    .intro-goodie {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(201,95,126,.18);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--deep-rose);
+      background: rgba(255,255,255,.76);
+      box-shadow: 0 4px 12px rgba(111,75,98,.06);
+      font-size: .84rem;
+      font-weight: 800;
+    }
+
+    .intro-goodie-mark {
+      color: var(--rose);
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    #welcome {
+      width: min(100%, 640px);
+      animation: cardBloom .65s ease both;
+    }
+
+    #game, #reward { width: min(100%, 640px); }
+
+    .welcome-preview {
+      width: min(100%, 620px);
+      margin: 32px auto 0;
+      border: 1px solid rgba(201, 95, 126, .18);
+      border-radius: 26px;
+      padding: 22px clamp(14px, 3vw, 26px);
+      background: linear-gradient(145deg, rgba(255,255,255,.84), rgba(255,248,241,.76));
+      box-shadow: 0 12px 30px rgba(111, 75, 98, .08), inset 0 0 0 5px rgba(255,255,255,.42);
+    }
+
+    .welcome-preview-title {
+      margin: 0 0 18px;
+      color: var(--deep-rose);
+      font-size: .9rem;
+      font-weight: 800;
+      letter-spacing: .03em;
+    }
+
+    .garden-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .garden-step {
+      display: flex;
+      min-width: 0;
+      min-height: 100px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(201, 95, 126, .12);
+      border-radius: 18px;
+      padding: 10px 5px;
+      background: rgba(255,255,255,.72);
+    }
+
+    .garden-step-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--deep-rose);
+      background: #faeaf0;
+      font-size: 1.15rem;
+    }
+
+    .garden-step strong {
+      color: var(--ink);
+      font-size: .72rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .welcome-preview-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+
+    .welcome-preview-signoff {
+      margin: 8px 0 0;
+      color: var(--deep-rose);
+      font-size: .82rem;
+      font-style: italic;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--deep-rose);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 600px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 8vw, 4.2rem);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+
+    .intro, .hint {
+      max-width: 440px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .intro { margin: 16px 0 26px; }
+
+    .intro-mark {
+      display: grid;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 20px;
+      place-items: center;
+      border: 1px solid rgba(201, 95, 126, .18);
+      border-radius: 50%;
+      color: var(--deep-rose);
+      background: linear-gradient(145deg, #fff, #f8e4eb);
+      box-shadow: 0 0 0 8px rgba(255,255,255,.5), 0 8px 24px rgba(201, 95, 126, .16);
+      font-size: 2.2rem;
+      animation: heartFloat 3s ease-in-out infinite alternate;
+    }
+
+    .intro-heart {
+      display: inline-block;
+      animation: heartBeat 2.2s ease-in-out infinite;
+    }
+
+    @keyframes cardBloom {
+      from { opacity: 0; transform: translateY(14px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes softFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes flowerSway {
+      from { opacity: .45; transform: rotate(-7deg) scale(.96); }
+      to { opacity: .8; transform: rotate(7deg) scale(1.04); }
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.16); }
+    }
+
+    @keyframes heartFloat {
+      to { transform: translateY(-4px) rotate(4deg); }
+    }
+
+    .primary, .secondary {
+      min-height: 50px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 25px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .primary {
+      color: #fff;
+      background: linear-gradient(135deg, #e994a8, #ce6b8a);
+      box-shadow: 0 9px 22px rgba(201, 95, 126, .24);
+    }
+
+    .primary:hover, .secondary:hover { transform: translateY(-2px); }
+    .primary:active, .secondary:active { transform: translateY(1px) scale(.98); }
+    button:focus-visible { outline: 3px solid #79516b; outline-offset: 4px; }
+
+    .hud {
+      width: min(100%, 460px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 24px 0 10px;
+      font-size: .9rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .score {
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(111, 75, 98, .08);
+    }
+
+    .meter {
+      width: min(100%, 460px);
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #f0e5e9;
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #efb5c3, #cf6c8c);
+      transition: width .35s ease;
+    }
+
+    .playfield {
+      position: relative;
+      width: min(100%, 520px);
+      height: clamp(240px, 38vh, 330px);
+      flex: 0 0 auto;
+      margin-top: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(222, 190, 202, .55);
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at 50% 110%, #d8ead5 0 22%, transparent 22.5%),
+        linear-gradient(180deg, #f8f2fb 0%, #fff8f1 72%, #f1e8e5 100%);
+      box-shadow: inset 0 5px 25px rgba(255,255,255,.75);
+    }
+
+    .playfield::before, .playfield::after {
+      position: absolute;
+      bottom: 0;
+      width: 110px;
+      height: 78px;
+      border-radius: 100% 0 0 0;
+      background: #dcebd8;
+      content: "";
+      opacity: .75;
+    }
+
+    .playfield::before { left: -15px; transform: rotate(4deg); }
+    .playfield::after { right: -18px; transform: scaleX(-1) rotate(4deg); }
+
+    .game-instructions {
+      max-width: 460px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .playfield.is-memory,
+    .playfield.is-search {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-content: center;
+      gap: 12px;
+      padding: 22px;
+    }
+
+    .playfield.is-sequence {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: center;
+      gap: 16px;
+      padding: 28px clamp(35px, 12vw, 90px);
+    }
+
+    .playfield.is-bouquet {
+      height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+    }
+
+    .game-tile,
+    .sequence-tile,
+    .bouquet-choice {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+      min-height: 54px;
+      border: 1px solid rgba(201, 95, 126, .18);
+      border-radius: 16px;
+      color: var(--ink);
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 4px 12px rgba(111, 75, 98, .08);
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .game-tile:hover,
+    .sequence-tile:hover,
+    .bouquet-choice:hover { transform: translateY(-2px); }
+
+    .memory-tile {
+      min-height: 78px;
+      font-size: 1.65rem;
+    }
+
+    .memory-tile.is-open,
+    .memory-tile.is-matched,
+    .sequence-tile.is-lit {
+      background: #f8e4eb;
+      box-shadow: 0 0 0 2px rgba(201, 95, 126, .18), 0 6px 16px rgba(111, 75, 98, .1);
+    }
+
+    .sequence-tile {
+      min-height: 76px;
+      font-size: 1.8rem;
+    }
+
+    .bouquet-preview {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      width: min(100%, 360px);
+      height: 150px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .bouquet-blueprint {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bouquet-slot {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 1px dashed rgba(201, 95, 126, .28);
+      border-radius: 50%;
+      color: rgba(201, 95, 126, .38);
+      background: rgba(255, 255, 255, .52);
+      font-size: 1.5rem;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .bouquet-slot.is-filled {
+      z-index: 2;
+      width: 64px;
+      height: 64px;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .bouquet-flower {
+      display: block;
+      width: 60px;
+      height: 60px;
+      overflow: visible;
+      filter: drop-shadow(0 3px 2px rgba(111, 75, 98, .12));
+      animation: bloomIn .35s ease both;
+    }
+
+    .bouquet-choices {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: min(100%, 340px);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .bouquet-choice {
+      min-height: 58px;
+      font-size: 1.65rem;
+    }
+
+    .game-tile:disabled {
+      opacity: .7;
+      cursor: default;
+    }
+
+    .bouquet-choice:disabled {
+      opacity: 1;
+      background: #f8e4eb;
+      cursor: default;
+    }
+
+    @keyframes bloomIn {
+      from { opacity: 0; transform: translateY(8px) scale(.7); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hint { margin: 12px 0 0; font-size: .92rem; }
+
+    .heart {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      border: 0;
+      padding: 0;
+      color: #d96f8d;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2.45rem;
+      line-height: 1;
+      filter: drop-shadow(0 5px 6px rgba(160, 83, 112, .2));
+      animation: bob 1.9s ease-in-out infinite alternate;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .heart:hover { transform: scale(1.22); }
+    .heart:active { transform: scale(.8); }
+
+    @keyframes bob {
+      from { margin-top: 0; }
+      to { margin-top: -12px; }
+    }
+
+    .sparkle {
+      position: absolute;
+      z-index: 2;
+      color: var(--gold);
+      pointer-events: none;
+      animation: sparkle .7s ease-out forwards;
+    }
+
+    @keyframes sparkle {
+      to { opacity: 0; transform: translate(var(--dx), -45px) scale(.4) rotate(35deg); }
+    }
+
+    .letter {
+      width: min(100%, 520px);
+      margin: 18px 0;
+      border: 1px solid #f1d8df;
+      border-radius: 22px;
+      padding: clamp(20px, 5vw, 32px);
+      background: rgba(255,255,255,.78);
+      box-shadow: 0 10px 28px rgba(111, 75, 98, .08);
+      animation: appear .55s ease both;
+    }
+
+    .letter p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .letter .signoff { color: var(--deep-rose); font-weight: 800; }
+
+    .letter-reward {
+      width: min(100%, 520px);
+      margin: 18px 0;
+      border: 1px solid #f1d8df;
+      border-radius: 22px;
+      padding: clamp(20px, 5vw, 32px);
+      background: rgba(255,255,255,.78);
+      box-shadow: 0 10px 28px rgba(111, 75, 98, .08);
+      animation: appear .55s ease both;
+    }
+
+    .letter-reward p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .secondary {
+      color: var(--deep-rose);
+      background: #f9e9ee;
+    }
+
+    [hidden] { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @media (max-height: 650px) {
+      .garden { min-height: calc(100dvh - 24px); padding-top: 22px; padding-bottom: 22px; }
+      .playfield { height: 220px; }
+      .playfield.is-bouquet { height: 340px; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px; }
+      .garden {
+        width: 100%;
+        min-height: min(720px, calc(100dvh - 28px));
+        border-radius: 26px;
+        padding: 22px 18px;
+      }
+      #intro-screen { padding: 34px 20px; }
+      #intro-screen .primary {
+        max-width: 100%;
+        min-height: 52px;
+        padding: 10px 18px;
+        white-space: normal;
+      }
+      .intro-goodies { gap: 8px; margin-bottom: 22px; }
+      .intro-goodie { padding: 8px 12px; font-size: .8rem; }
+      .welcome-preview { margin-top: 24px; padding: 20px 14px; }
+      .garden-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .garden-step { min-height: 88px; }
+      .garden-step strong { font-size: .75rem; }
+      .hud { gap: 8px; font-size: .88rem; }
+      .score { padding: 8px 10px; white-space: nowrap; }
+      .playfield.is-memory,
+      .playfield.is-search { gap: 8px; padding: 14px; }
+      .playfield.is-search { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .playfield.is-bouquet { padding: 14px; }
+      .memory-tile { min-height: 64px; }
+      .game-instructions { font-size: .95rem; }
+      #intro-title { font-size: clamp(2rem, 8vw, 2.4rem); }
+    }
+
+    @media (max-width: 360px) {
+      #intro-screen { padding: 32px 16px; }
+      .garden { padding-inline: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="garden">
+    <p class="eyebrow">a little something for you baby</p>
+    <section id="intro-screen" aria-labelledby="intro-title">
+      <span class="intro-mark" aria-hidden="true"><span class="intro-heart">♡</span></span>
+      <h1 id="intro-title">For my favorite person</h1>
+      <p class="intro">I made a little surprise just for you: five fun games, five love notes, and a reminder of how much you mean to me. Ready to see what's inside?</p>
+      <div class="intro-goodies" aria-label="Inside your gift">
+        <span class="intro-goodie"><span class="intro-goodie-mark" aria-hidden="true">✿</span>5 tiny games</span>
+        <span class="intro-goodie"><span class="intro-goodie-mark" aria-hidden="true">♡</span>5 love notes</span>
+      </div>
+      <button class="primary" id="enter-garden" type="button">Come on in, my love <span aria-hidden="true">♡</span></button>
+    </section>
+
+    <section id="welcome" aria-labelledby="title" hidden>
+      <h1 id="title">A little love garden</h1>
+      <p class="intro">Five little games, five little letters. Play your way through the garden to find them all.</p>
+      <button class="primary" id="start" type="button">Begin our little adventure <span aria-hidden="true">♡</span></button>
+      <div class="welcome-preview">
+        <h2 class="welcome-preview-title"><span aria-hidden="true">✿</span> A peek at your little adventure <span aria-hidden="true">✿</span></h2>
+        <ol class="garden-steps" aria-label="Five little games">
+          <li class="garden-step"><span class="garden-step-icon" aria-hidden="true">♡</span><strong>Collect hearts</strong></li>
+          <li class="garden-step"><span class="garden-step-icon" aria-hidden="true">✿</span><strong>Match pairs</strong></li>
+          <li class="garden-step"><span class="garden-step-icon" aria-hidden="true">❀</span><strong>Follow flowers</strong></li>
+          <li class="garden-step"><span class="garden-step-icon" aria-hidden="true">✧</span><strong>Find hidden hearts</strong></li>
+          <li class="garden-step"><span class="garden-step-icon" aria-hidden="true">✿</span><strong>Build a bouquet</strong></li>
+        </ol>
+        <p class="welcome-preview-note">Finish each little game to uncover a love letter written just for you.</p>
+        <p class="welcome-preview-signoff">Take your time, my love. This garden is yours ♡</p>
+      </div>
+    </section>
+
+    <section id="game" hidden aria-label="Love garden mini-game">
+      <div class="hud">
+        <span id="level-title">Game 1 of 5</span>
+        <span class="score" id="score">♡ 0 / 8</span>
+      </div>
+      <div class="meter" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+        <div class="meter-fill" id="meter-fill"></div>
+      </div>
+      <p class="game-instructions" id="game-instructions"></p>
+      <div class="playfield" id="playfield"></div>
+      <p class="hint" id="game-hint" aria-live="polite"></p>
+      <p class="sr-only" id="announcement" aria-live="polite"></p>
+    </section>
+
+    <section id="reward" hidden aria-labelledby="reward-title">
+      <p class="eyebrow" id="reward-level"></p>
+      <h1 id="reward-title" tabindex="-1">A little letter for you</h1>
+      <div class="letter-reward" id="reward-letter"></div>
+      <button class="secondary" id="continue" type="button">Open the next little game</button>
+    </section>
+
+  </main>
+
+  <audio id="background-music" preload="none" loop>
+    <source src="https://assets.mixkit.co/music/38/38.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    (() => {
+      const introScreen = document.querySelector("#intro-screen");
+      const welcome = document.querySelector("#welcome");
+      const game = document.querySelector("#game");
+      const reward = document.querySelector("#reward");
+      const playfield = document.querySelector("#playfield");
+      const score = document.querySelector("#score");
+      const fill = document.querySelector("#meter-fill");
+      const meter = document.querySelector(".meter");
+      const announcement = document.querySelector("#announcement");
+      const levelTitle = document.querySelector("#level-title");
+      const instructions = document.querySelector("#game-instructions");
+      const hint = document.querySelector("#game-hint");
+      const rewardLevel = document.querySelector("#reward-level");
+      const rewardLetter = document.querySelector("#reward-letter");
+      const continueButton = document.querySelector("#continue");
+      const backgroundMusic = document.querySelector("#background-music");
+      let audioContext = null;
+      let musicGain = null;
+      let musicTimer = null;
+      let musicStep = 0;
+      let nextMusicNoteTime = 0;
+      let builtInMusicStarted = false;
+      const activeOscillators = new Set();
+      const melody = [72, 76, 79, 76, 74, 72, 74, 76, 79, 81, 79, 76];
+      const chords = [[48, 55, 60], [45, 52, 57], [41, 48, 53], [43, 50, 55]];
+      const musicBeat = 0.82;
+      const levels = [
+        {
+          title: "The floating hearts",
+          instructions: "Gather all eight little hearts hiding in the garden.",
+          total: 8
+        },
+        {
+          title: "A little memory match",
+          instructions: "Turn over the cards and find all four matching pairs.",
+          total: 4
+        },
+        {
+          title: "Follow the flower path",
+          instructions: "Watch the flower-light pattern, then tap it back in order.",
+          total: 5
+        },
+        {
+          title: "Find the hidden hearts",
+          instructions: "Three little hearts are tucked beneath the blossoms. Can you find them?",
+          total: 3
+        },
+        {
+          title: "Build a little bouquet",
+          instructions: "Choose five blossoms to make a bouquet for someone lovely.",
+          total: 5
+        }
+      ];
+      const letters = [
+        {
+          body: "You make my heart feel at home. Thank you for bringing so much warmth and sweetness into my days.",
+          signoff: "A little heart, just for you. ♡"
+        },
+        {
+          body: "I'm really thankful to have you in my life. You're caring, supportive, and understanding, and that means so much to me. I feel lucky every day to have you.",
+          signoff: "Thank you for being you. ♡"
+        },
+        {
+          body: "No matter where the path wanders, getting to share it with you is my favorite part.",
+          signoff: "I'll choose you at every turn. ♡"
+        },
+        {
+          body: "Even in a garden full of lovely things, you are still the sweetest thing I could find.",
+          signoff: "My favorite treasure is you. ♡"
+        },
+        {
+          body: "Just a little reminder: you make ordinary days feel a bit more magical. I'm so lucky to have you in my life, and I hope this made you smile.",
+          signoff: "You have my whole heart. ♡"
+        }
+      ];
+      const flowers = ["🌷", "🌼", "🌸", "🌻"];
+      const bouquetFlowers = [
+        { symbol: "🌷", name: "tulip", kind: "tulip" },
+        { symbol: "🌼", name: "daisy", kind: "daisy" },
+        { symbol: "🌸", name: "blossom", kind: "blossom" },
+        { symbol: "🌻", name: "sunflower", kind: "sunflower" },
+        { symbol: "🌹", name: "rose", kind: "rose" },
+        { symbol: "🪻", name: "lavender", kind: "lavender" }
+      ];
+      let collected = 0;
+      let currentLevel = 0;
+      let levelComplete = false;
+      let timer = 0;
+
+      function updateProgress(done, total) {
+        score.textContent = `♡ ${done} / ${total}`;
+        fill.style.width = `${(done / total) * 100}%`;
+        meter.setAttribute("aria-valuemax", String(total));
+        meter.setAttribute("aria-valuenow", String(done));
+      }
+
+      function completeLevel() {
+        if (levelComplete) return;
+        levelComplete = true;
+        window.clearTimeout(timer);
+        const letter = letters[currentLevel];
+        const body = document.createElement("p");
+        const signoff = document.createElement("p");
+        body.textContent = letter.body;
+        signoff.className = "signoff";
+        signoff.textContent = letter.signoff;
+        rewardLetter.replaceChildren(body, signoff);
+        rewardLevel.textContent = `A little reward for game ${currentLevel + 1} of 5`;
+        game.hidden = true;
+        reward.hidden = false;
+        continueButton.textContent = currentLevel === levels.length - 1
+          ? "Play our five games again ♡"
+          : "Open the next little game ♡";
+        document.querySelector("#reward-title").focus();
+      }
+
+      function beginLevel(levelIndex) {
+        window.clearTimeout(timer);
+        currentLevel = levelIndex;
+        levelComplete = false;
+        collected = 0;
+        playfield.className = "playfield";
+        playfield.replaceChildren();
+        announcement.textContent = "";
+        levelTitle.textContent = `Game ${levelIndex + 1} of ${levels.length} · ${levels[levelIndex].title}`;
+        instructions.textContent = levels[levelIndex].instructions;
+        hint.textContent = "";
+        updateProgress(0, levels[levelIndex].total);
+        welcome.hidden = true;
+        reward.hidden = true;
+        game.hidden = false;
+
+        if (levelIndex === 0) renderHeartGarden();
+        if (levelIndex === 1) renderMemoryMatch();
+        if (levelIndex === 2) renderFlowerSequence();
+        if (levelIndex === 3) renderHiddenHearts();
+        if (levelIndex === 4) renderBouquet();
+      }
+
+      function renderHeartGarden() {
+        hint.textContent = "Tap each floating heart to tuck it away ✨";
+        for (let i = 0; i < levels[0].total; i += 1) {
+          const heart = document.createElement("button");
+          heart.type = "button";
+          heart.className = "heart";
+          heart.textContent = Math.random() < 0.5 ? "♥" : "♡";
+          heart.setAttribute("aria-label", "Collect a heart");
+          heart.style.left = `${6 + Math.random() * 78}%`;
+          heart.style.top = `${8 + Math.random() * 66}%`;
+          heart.style.animationDelay = `${Math.random() * -.8}s`;
+          heart.addEventListener("click", () => {
+            const bounds = heart.getBoundingClientRect();
+            const fieldBounds = playfield.getBoundingClientRect();
+            const sparkle = document.createElement("span");
+            sparkle.className = "sparkle";
+            sparkle.textContent = "✦";
+            sparkle.style.left = `${bounds.left - fieldBounds.left + 18}px`;
+            sparkle.style.top = `${bounds.top - fieldBounds.top + 8}px`;
+            sparkle.style.setProperty("--dx", `${Math.random() * 40 - 20}px`);
+            playfield.append(sparkle);
+            window.setTimeout(() => sparkle.remove(), 750);
+            heart.remove();
+            collected += 1;
+            updateProgress(collected, levels[0].total);
+            announcement.textContent = `${collected} of ${levels[0].total} hearts collected.`;
+            if (collected === levels[0].total) completeLevel();
+          });
+          playfield.append(heart);
+        }
+      }
+
+      function renderMemoryMatch() {
+        playfield.classList.add("is-memory");
+        hint.textContent = "Find all four pairs of garden friends.";
+        const cards = [...flowers, ...flowers].sort(() => Math.random() - 0.5);
+        let openCards = [];
+        let matchedPairs = 0;
+        let locked = false;
+
+        cards.forEach((flower, index) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "game-tile memory-tile";
+          card.textContent = "♡";
+          card.setAttribute("aria-label", `Face-down card ${index + 1}`);
+          card.setAttribute("aria-pressed", "false");
+          card.addEventListener("click", () => {
+            if (locked || card.disabled || openCards.includes(card)) return;
+            card.textContent = flower;
+            card.classList.add("is-open");
+            card.setAttribute("aria-label", `Card ${index + 1}: ${flower}`);
+            card.setAttribute("aria-pressed", "true");
+            openCards.push(card);
+
+            if (openCards.length < 2) return;
+            const [first, second] = openCards;
+            openCards = [];
+            if (first.textContent === second.textContent) {
+              first.classList.add("is-matched");
+              second.classList.add("is-matched");
+              first.disabled = true;
+              second.disabled = true;
+              matchedPairs += 1;
+              updateProgress(matchedPairs, levels[1].total);
+              announcement.textContent = `${matchedPairs} of ${levels[1].total} pairs matched.`;
+              if (matchedPairs === levels[1].total) completeLevel();
+              return;
+            }
+
+            locked = true;
+            timer = window.setTimeout(() => {
+              [first, second].forEach((openedCard) => {
+                openedCard.textContent = "♡";
+                openedCard.classList.remove("is-open");
+                openedCard.setAttribute("aria-label", `Face-down card ${cards.indexOf(openedCard) + 1}`);
+                openedCard.setAttribute("aria-pressed", "false");
+              });
+              locked = false;
+            }, 750);
+          });
+          playfield.append(card);
+        });
+      }
+
+      function renderFlowerSequence() {
+        playfield.classList.add("is-sequence");
+        hint.textContent = "Watch closely, then repeat the pattern.";
+        const pattern = Array.from({ length: levels[2].total }, () => Math.floor(Math.random() * flowers.length));
+        const tiles = flowers.map((flower, index) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "sequence-tile";
+          tile.textContent = flower;
+          tile.setAttribute("aria-label", `Flower ${index + 1}`);
+          tile.disabled = true;
+          tile.addEventListener("click", () => {
+            if (tile.disabled || levelComplete) return;
+            if (index !== pattern[collected]) {
+              collected = 0;
+              updateProgress(collected, levels[2].total);
+              hint.textContent = "Not quite—watch the pattern once more, then try again.";
+              tiles.forEach((button) => { button.disabled = true; });
+              timer = window.setTimeout(showPattern, 650);
+              return;
+            }
+            collected += 1;
+            updateProgress(collected, levels[2].total);
+            announcement.textContent = `${collected} of ${levels[2].total} flowers in the right order.`;
+            if (collected === levels[2].total) {
+              completeLevel();
+              return;
+            }
+            hint.textContent = "Lovely! Keep following the pattern.";
+          });
+          playfield.append(tile);
+          return tile;
+        });
+
+        function showPattern() {
+          let index = 0;
+          hint.textContent = "Watch the flowers light up…";
+          tiles.forEach((tile) => { tile.disabled = true; });
+          function lightNext() {
+            if (index >= pattern.length) {
+              tiles.forEach((tile) => { tile.disabled = false; });
+              hint.textContent = "Now tap the flowers in that same order.";
+              return;
+            }
+            const tile = tiles[pattern[index]];
+            tile.classList.add("is-lit");
+            timer = window.setTimeout(() => {
+              tile.classList.remove("is-lit");
+              index += 1;
+              timer = window.setTimeout(lightNext, 240);
+            }, 430);
+          }
+          lightNext();
+        }
+
+        showPattern();
+      }
+
+      function renderHiddenHearts() {
+        playfield.classList.add("is-search");
+        let found = 0;
+
+        function makeRound() {
+          playfield.replaceChildren();
+          const hiddenHeart = Math.floor(Math.random() * 9);
+          hint.textContent = `Find heart ${found + 1} of ${levels[3].total} hiding under a blossom.`;
+          for (let index = 0; index < 9; index += 1) {
+            const blossom = document.createElement("button");
+            blossom.type = "button";
+            blossom.className = "game-tile memory-tile";
+            blossom.textContent = "✿";
+            blossom.setAttribute("aria-label", `Blossom ${index + 1}`);
+            blossom.addEventListener("click", () => {
+              blossom.disabled = true;
+              if (index !== hiddenHeart) {
+                blossom.textContent = "·";
+                hint.textContent = "Not this blossom—try another one. ♡";
+                return;
+              }
+              blossom.textContent = "♥";
+              found += 1;
+              updateProgress(found, levels[3].total);
+              announcement.textContent = `${found} of ${levels[3].total} hidden hearts found.`;
+              if (found === levels[3].total) {
+                completeLevel();
+                return;
+              }
+              hint.textContent = "You found one! A new heart is hiding nearby…";
+              timer = window.setTimeout(makeRound, 600);
+            });
+            playfield.append(blossom);
+          }
+        }
+
+        makeRound();
+      }
+
+      function renderBouquet() {
+        playfield.classList.add("is-bouquet");
+        playfield.setAttribute("aria-label", "Choose five flowers for a bouquet");
+        hint.textContent = "Pick five flowers and watch your bouquet bloom.";
+
+        const preview = document.createElement("div");
+        preview.className = "bouquet-preview";
+        preview.setAttribute("role", "img");
+        preview.setAttribute("aria-label", "An empty bouquet with five flower spots");
+        preview.innerHTML = `
+          <svg class="bouquet-blueprint" viewBox="0 0 360 170" aria-hidden="true">
+            <g fill="none" stroke="#789875" stroke-linecap="round" stroke-width="4">
+              <path d="M180 32 C180 66 180 101 180 135"/>
+              <path d="M115 48 C125 83 150 109 175 135"/>
+              <path d="M245 48 C235 83 210 109 185 135"/>
+              <path d="M58 67 C78 99 126 119 170 137"/>
+              <path d="M302 67 C282 99 234 119 190 137"/>
+            </g>
+            <g fill="#cfe0c6" stroke="#789875" stroke-linejoin="round" stroke-width="1.5">
+              <path d="M113 91 C91 70 80 78 104 99 C114 105 120 100 113 91Z"/>
+              <path d="M247 91 C269 70 280 78 256 99 C246 105 240 100 247 91Z"/>
+              <path d="M147 108 C129 91 119 100 143 118 C152 122 156 116 147 108Z"/>
+              <path d="M213 108 C231 91 241 100 217 118 C208 122 204 116 213 108Z"/>
+              <path d="M82 95 C62 79 54 88 77 103 C85 107 89 102 82 95Z"/>
+              <path d="M278 95 C298 79 306 88 283 103 C275 107 271 102 278 95Z"/>
+            </g>
+            <g fill="none" stroke="#eef4e9" stroke-linecap="round" stroke-width="1.2">
+              <path d="M109 99 L96 86"/><path d="M251 99 L264 86"/>
+              <path d="M144 116 L133 104"/><path d="M216 116 L227 104"/>
+              <path d="M78 102 L66 91"/><path d="M282 102 L294 91"/>
+            </g>
+            <path d="M105 99 L180 154 L255 99 L234 166 L126 166Z" fill="#f4dce6" stroke="#d291a8" stroke-linejoin="round" stroke-width="2"/>
+            <path d="M113 105 L180 151 L247 105 L228 160 L132 160Z" fill="#f8eaf0" opacity=".62"/>
+            <path d="M180 119 L180 165" fill="none" stroke="#ddaabd" stroke-width="2"/>
+            <path d="M149 124 C160 118 171 126 180 132 C189 126 200 118 211 124 C203 137 192 141 180 137 C168 141 157 137 149 124Z" fill="#d77f99" stroke="#bf6a85" stroke-linejoin="round" stroke-width="1.5"/>
+            <path d="M157 126 C165 124 173 132 180 135 C187 132 195 124 203 126" fill="none" stroke="#efb2c2" stroke-linecap="round" stroke-width="1.5"/>
+            <ellipse cx="180" cy="132" rx="4" ry="3" fill="#f8e9be" stroke="#bf6a85" stroke-width="1"/>
+          </svg>`;
+        const daisyPetals = Array.from({ length: 10 }, (_, index) =>
+          `<ellipse cx="32" cy="17" rx="5" ry="12" transform="rotate(${index * 36} 32 32)" fill="#fffdf6" stroke="#e8dccb" stroke-width="1.2"/>`
+        ).join("");
+        const blossomPetals = Array.from({ length: 5 }, (_, index) =>
+          `<ellipse cx="32" cy="18" rx="7" ry="13" transform="rotate(${index * 72} 32 32)" fill="#f6a4bf" stroke="#df7397" stroke-width="1.5"/>`
+        ).join("");
+        const sunflowerPetals = Array.from({ length: 14 }, (_, index) =>
+          `<ellipse cx="32" cy="16" rx="4.3" ry="12" transform="rotate(${index * (360 / 14)} 32 32)" fill="#f5bd49" stroke="#d9952e" stroke-width="1.2"/>`
+        ).join("");
+        const flowerIllustrations = {
+          tulip: `
+            <path d="M32 47 C23 44 15 34 16 24 C17 16 23 16 29 27 L31 19 C33 10 40 12 41 21 L42 28 C48 17 55 18 55 26 C54 35 43 45 32 47Z" fill="#ef96b5" stroke="#ca6386" stroke-linejoin="round" stroke-width="2"/>
+            <path d="M20 25 C22 22 25 27 30 35 C28 27 30 19 33 17 C36 19 36 29 35 36 C40 27 46 21 49 23 C50 29 43 39 34 44 C29 41 23 34 20 25Z" fill="#f6b2c7" opacity=".8"/>
+            <path d="M31 43 C29 34 29 27 31 22 M35 43 C39 35 41 29 41 25" fill="none" stroke="#bc5578" stroke-linecap="round" stroke-width="1.5"/>
+            <path d="M24 46 C28 47 30 51 32 55 C34 50 38 47 42 46 L38 54 L32 58 L27 53Z" fill="#77a66e" stroke="#5d895e" stroke-linejoin="round" stroke-width="1.3"/>`,
+          daisy: `
+            ${daisyPetals}
+            <circle cx="32" cy="32" r="10" fill="#f6c95d" stroke="#d99a35" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="7" fill="#f4b948"/>
+            <g fill="#fff0b0"><circle cx="29" cy="29" r="1.1"/><circle cx="35" cy="30" r="1.1"/><circle cx="31" cy="35" r="1.1"/><circle cx="36" cy="35" r=".9"/></g>
+            <path d="M24 46 C28 47 30 51 32 55 C34 50 38 47 42 46 L38 54 L32 58 L27 53Z" fill="#77a66e" stroke="#5d895e" stroke-linejoin="round" stroke-width="1.3"/>`,
+          blossom: `
+            ${blossomPetals}
+            <circle cx="32" cy="32" r="7.5" fill="#f5d274" stroke="#ce9d48" stroke-width="1.4"/>
+            <circle cx="32" cy="32" r="3" fill="#fff0b1"/>
+            <path d="M29 47 C30 50 31 53 32 56 C34 52 36 49 39 47 L36 55 L32 58 L28 54Z" fill="#77a66e" stroke="#5d895e" stroke-linejoin="round" stroke-width="1.3"/>`,
+          sunflower: `
+            ${sunflowerPetals}
+            <circle cx="32" cy="32" r="10.5" fill="#744b32" stroke="#523520" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="8" fill="#8d5b35"/>
+            <g fill="#e2b45a"><circle cx="28" cy="29" r="1.2"/><circle cx="34" cy="28" r="1"/><circle cx="37" cy="32" r="1.2"/><circle cx="31" cy="34" r="1"/><circle cx="27" cy="36" r=".9"/><circle cx="34" cy="37" r="1.1"/></g>
+            <path d="M24 46 C28 47 30 51 32 55 C34 50 38 47 42 46 L38 54 L32 58 L27 53Z" fill="#77a66e" stroke="#5d895e" stroke-linejoin="round" stroke-width="1.3"/>`,
+          rose: `
+            <path d="M32 49 C21 47 13 40 15 31 C16 25 21 23 26 26 C24 18 30 14 36 18 C42 13 49 18 46 25 C54 24 57 32 52 39 C48 46 40 49 32 49Z" fill="#db6485" stroke="#a83c61" stroke-linejoin="round" stroke-width="2"/>
+            <path d="M20 32 C24 27 28 31 30 35 C27 27 32 22 37 24 C42 22 47 27 43 32 C49 31 50 37 45 40 C42 45 34 46 29 42 C23 42 18 38 20 32Z" fill="#ed8ba4" stroke="#c64d70" stroke-linejoin="round" stroke-width="1.5"/>
+            <path d="M31 36 C28 32 32 28 36 30 C40 31 39 36 35 38 C38 39 37 42 34 42 C30 42 28 39 31 36Z" fill="#f5b0bc" stroke="#c64d70" stroke-width="1.2"/>
+            <path d="M24 46 C28 47 30 51 32 55 C34 50 38 47 42 46 L38 54 L32 58 L27 53Z" fill="#77a66e" stroke="#5d895e" stroke-linejoin="round" stroke-width="1.3"/>`,
+          lavender: `
+            <path d="M32 55 C31 46 34 40 31 33 C29 27 34 21 34 12" fill="none" stroke="#648958" stroke-linecap="round" stroke-width="2"/>
+            <path d="M31 45 C25 43 21 41 18 37 M32 38 C39 36 43 33 46 29 M32 31 C25 29 22 26 20 22 M34 25 C39 22 42 19 44 15" fill="none" stroke="#789968" stroke-linecap="round" stroke-width="1.8"/>
+            <g fill="#9a78be" stroke="#76569c" stroke-width="1">
+              <ellipse cx="18" cy="36" rx="5" ry="3.5" transform="rotate(28 18 36)"/><ellipse cx="24" cy="40" rx="5" ry="3.5" transform="rotate(-20 24 40)"/>
+              <ellipse cx="46" cy="28" rx="5" ry="3.5" transform="rotate(-35 46 28)"/><ellipse cx="40" cy="33" rx="5" ry="3.5" transform="rotate(20 40 33)"/>
+              <ellipse cx="20" cy="21" rx="5" ry="3.5" transform="rotate(25 20 21)"/><ellipse cx="26" cy="26" rx="5" ry="3.5" transform="rotate(-18 26 26)"/>
+              <ellipse cx="44" cy="14" rx="5" ry="3.5" transform="rotate(-35 44 14)"/><ellipse cx="38" cy="19" rx="5" ry="3.5" transform="rotate(20 38 19)"/>
+              <ellipse cx="34" cy="10" rx="5" ry="3.5" transform="rotate(-20 34 10)"/>
+            </g>
+            <path d="M31 51 C25 47 21 48 18 50 C21 55 27 56 32 54 M33 52 C38 47 42 47 46 49 C43 54 38 56 32 55" fill="#80a873" stroke="#5d895e" stroke-linejoin="round" stroke-width="1.3"/>`
+        };
+        const bouquetSlots = [
+          { left: "50%", top: "16%" },
+          { left: "32%", top: "28%" },
+          { left: "68%", top: "28%" },
+          { left: "16%", top: "40%" },
+          { left: "84%", top: "40%" }
+        ];
+        bouquetSlots.forEach((position) => {
+          const slot = document.createElement("span");
+          slot.className = "bouquet-slot";
+          slot.textContent = "✿";
+          slot.setAttribute("aria-hidden", "true");
+          slot.style.left = position.left;
+          slot.style.top = position.top;
+          preview.append(slot);
+        });
+
+        const choices = document.createElement("div");
+        choices.className = "bouquet-choices";
+
+        bouquetFlowers.forEach((flower) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "game-tile bouquet-choice";
+          button.textContent = flower.symbol;
+          button.setAttribute("aria-label", `Add a ${flower.name} to the bouquet`);
+          button.addEventListener("click", () => {
+            button.disabled = true;
+            const slot = preview.querySelectorAll(".bouquet-slot")[collected];
+            slot.classList.add("is-filled");
+            slot.replaceChildren();
+            const bloom = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            bloom.setAttribute("class", "bouquet-flower");
+            bloom.setAttribute("viewBox", "0 0 64 64");
+            bloom.setAttribute("aria-hidden", "true");
+            bloom.innerHTML = flowerIllustrations[flower.kind];
+            slot.append(bloom);
+
+            collected += 1;
+            updateProgress(collected, levels[4].total);
+            preview.setAttribute("aria-label", `Your bouquet has ${collected} flowers`);
+            hint.textContent = `Your bouquet is growing: ${collected} of ${levels[4].total} flowers.`;
+            announcement.textContent = `${flower.name} added. ${collected} of ${levels[4].total} flowers picked.`;
+            if (collected === levels[4].total) {
+              completeLevel();
+            }
+          });
+          choices.append(button);
+        });
+
+        playfield.append(preview, choices);
+      }
+
+      document.querySelector("#continue").addEventListener("click", () => {
+        beginLevel(currentLevel === levels.length - 1 ? 0 : currentLevel + 1);
+      });
+
+      function startGame() {
+        beginLevel(0);
+      }
+
+      function playTone(note, startAt, duration, volume, waveform = "sine") {
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        oscillator.type = waveform;
+        oscillator.frequency.setValueAtTime(440 * Math.pow(2, (note - 69) / 12), startAt);
+        envelope.gain.setValueAtTime(0.0001, startAt);
+        envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.08);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+        oscillator.connect(envelope);
+        envelope.connect(musicGain);
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          envelope.disconnect();
+          activeOscillators.delete(oscillator);
+        };
+        activeOscillators.add(oscillator);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + duration + 0.03);
+      }
+
+      function scheduleMusic() {
+        const lookAhead = audioContext.currentTime + 0.15;
+        while (nextMusicNoteTime < lookAhead) {
+          const step = musicStep % melody.length;
+          if (step % 3 === 0) {
+            const chord = chords[Math.floor(step / 3)];
+            chord.forEach(note => playTone(note, nextMusicNoteTime, musicBeat * 2.8, 0.005));
+            playTone(chord[0] - 12, nextMusicNoteTime, musicBeat * 2.8, 0.006);
+          }
+          playTone(melody[step], nextMusicNoteTime, musicBeat * 0.8, 0.026, "triangle");
+          nextMusicNoteTime += musicBeat;
+          musicStep += 1;
+        }
+      }
+
+      async function startBuiltInMusic() {
+        if (builtInMusicStarted) return;
+        builtInMusicStarted = true;
+        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) {
+          console.error("Background music is not supported by this browser.");
+          return;
+        }
+        if (!audioContext) {
+          audioContext = new AudioContextConstructor();
+          musicGain = audioContext.createGain();
+          musicGain.gain.value = 0.0001;
+          musicGain.connect(audioContext.destination);
+        }
+
+        try {
+          await audioContext.resume();
+        } catch (error) {
+          console.error("Could not start background music:", error);
+          return;
+        }
+
+        const now = audioContext.currentTime;
+        musicGain.gain.cancelScheduledValues(now);
+        musicGain.gain.setTargetAtTime(0.26, now, 0.2);
+        musicStep = 0;
+        nextMusicNoteTime = now + 0.05;
+        scheduleMusic();
+        if (musicTimer === null) {
+          musicTimer = window.setInterval(scheduleMusic, 100);
+        }
+      }
+
+      function useBuiltInMusic(error) {
+        if (builtInMusicStarted) return;
+        console.error("Could not play the online music track; using the built-in melody:", error);
+        void startBuiltInMusic();
+      }
+
+      async function startBackgroundMusic() {
+        backgroundMusic.volume = 0.24;
+        try {
+          await new Promise((resolve, reject) => {
+            let settled = false;
+            let timeoutId;
+            const cleanup = () => {
+              window.clearTimeout(timeoutId);
+              backgroundMusic.removeEventListener("playing", handlePlaying);
+              backgroundMusic.removeEventListener("error", handleError);
+            };
+            const finish = (callback, value) => {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              callback(value);
+            };
+            const handlePlaying = () => finish(resolve);
+            const handleError = () => finish(reject, backgroundMusic.error || new Error("The online music track could not be loaded."));
+            timeoutId = window.setTimeout(() => {
+              backgroundMusic.pause();
+              finish(reject, new Error("The online music track did not start in time."));
+            }, 4000);
+            backgroundMusic.addEventListener("playing", handlePlaying);
+            backgroundMusic.addEventListener("error", handleError);
+            backgroundMusic.play().catch(error => finish(reject, error));
+          });
+        } catch (error) {
+          useBuiltInMusic(error);
+        }
+      }
+
+      document.querySelector("#enter-garden").addEventListener("click", () => {
+        introScreen.hidden = true;
+        welcome.hidden = false;
+        void startBackgroundMusic();
+      });
+      document.querySelector("#start").addEventListener("click", startGame);
+    })();
+  </script>
+</body>
+</html>
